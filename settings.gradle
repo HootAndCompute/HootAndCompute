@@ -9,7 +9,10 @@ pluginManagement {
 include ':FtcRobotController'
 include ':TeamCode'
 
-if (file('../Volt').exists()) {
+// Only substitute a local Volt checkout when ../Volt is a standalone Gradle build
+// (i.e. the Volt repo cloned as a sibling). A bare directory named Volt (e.g. the
+// Volt *module* when this repo is cloned inside the Volt repo) is not a build.
+if (file('../Volt/settings.gradle').exists() || file('../Volt/settings.gradle.kts').exists()) {
     includeBuild('../Volt') {
         dependencySubstitution {
             substitute module('com.github.KingsSack:Volt') using project(':Volt')
