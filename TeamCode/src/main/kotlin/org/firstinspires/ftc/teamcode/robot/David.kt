@@ -18,7 +18,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit
 import org.firstinspires.ftc.teamcode.attachment.*
 
 /**
- * David carries the [Intake] and [Outtake].
+ * David carries the [Intake] and [Flywheel].
  */
 class David(hardwareMap: HardwareMap, poseFactory: PoseFactory, initialPose: Pose) :
     DrivetrainRobot<PinpointMecanumPedroPathingDrivetrain>(
@@ -87,16 +87,16 @@ class David(hardwareMap: HardwareMap, poseFactory: PoseFactory, initialPose: Pos
     ) {
     // --- Constants ---
 
-    // Outtake velocities in ticks/s. Max is kept below the REV UltraPlanetary's ~2800 ticks/s
+    // Flywheel velocities in ticks/s. Max is kept below the REV UltraPlanetary's ~2800 ticks/s
     // no-load speed; start lower for safety and step up with the d-pad.
-    private val outtakeStartVelocity = 1250.0
-    private val outtakeMaxVelocity = 2100.0
-    private val outtakeVelocityStep = 50.0
+    private val flywheelStartVelocity = 1250.0
+    private val flywheelMaxVelocity = 2100.0
+    private val flywheelVelocityStep = 50.0
 
     // --- Hardware ---
 
     private val intakeMotor by motor("intake")
-    private val outtakeMotor by motorEx("outtake")
+    private val flywheelMotor by motorEx("flywheel")
     private val gateServo by servo("gate")
     private val kickerServo by servo("kicker")
 
@@ -104,12 +104,12 @@ class David(hardwareMap: HardwareMap, poseFactory: PoseFactory, initialPose: Pos
 
     val intake = attachment { Intake(intakeMotor) }
 
-    val outtake = attachment {
-        Outtake(
-            outtakeMotor,
-            startVelocity = outtakeStartVelocity,
-            maxVelocity = outtakeMaxVelocity,
-            velocityStep = outtakeVelocityStep,
+    val flywheel = attachment {
+        Flywheel(
+            flywheelMotor,
+            startVelocity = flywheelStartVelocity,
+            maxVelocity = flywheelMaxVelocity,
+            velocityStep = flywheelVelocityStep,
         )
     }
 

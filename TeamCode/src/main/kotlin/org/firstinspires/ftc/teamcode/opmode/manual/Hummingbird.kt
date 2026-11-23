@@ -10,9 +10,9 @@ import dev.kingssack.volt.util.buttons.Button
 import org.firstinspires.ftc.teamcode.robot.David
 
 /**
- * Hummingbird drives [David] and controls both his
+ * Hummingbird drives [David] and controls both the
  * [org.firstinspires.ftc.teamcode.attachment.Intake] and
- * [org.firstinspires.ftc.teamcode.attachment.Outtake].
+ * [org.firstinspires.ftc.teamcode.attachment.Flywheel].
  *
 */
 @VoltOpModeMeta("Hummingbird", "Testing")
@@ -28,11 +28,11 @@ class Hummingbird : AdvancedDrivetrainManualMode<PinpointMecanumPedroPathingDriv
         Tap(Button.RIGHT_BUMPER2) then { +robot.intake.disable() }
         Tap(Button.LEFT_STICK_BUTTON2) then { +robot.intake.reverse() }
 
-        // Outtake
-        Tap(Button.A2) then { +robot.outtake.enable() }
-        Tap(Button.B2) then { +robot.outtake.disable() }
-        Tap(Button.DPAD_UP2) then { +robot.outtake.increaseSpeed() }
-        Tap(Button.DPAD_DOWN2) then { +robot.outtake.decreaseSpeed() }
+        // Flywheel
+        Tap(Button.A2) then { +robot.flywheel.enable() }
+        Tap(Button.B2) then { +robot.flywheel.disable() }
+        Tap(Button.DPAD_UP2) then { +robot.flywheel.increaseSpeed() }
+        Tap(Button.DPAD_DOWN2) then { +robot.flywheel.decreaseSpeed() }
 
         // Kicker
         Tap(Button.DPAD_LEFT2) then { +robot.kicker.extend() }
