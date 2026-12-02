@@ -21,13 +21,15 @@ class EpicAuto : AutonomousMode<David>() {
 
     init {
         Start then {
+            +robot.intake.enable()
+            //fine tune this velocity value
             +robot.outtake.enable(1500.0)
             wait(5.0)
             +robot.gate.openGate()
             wait(10.0)
             +robot.gate.closeGate()
             +robot.outtake.disable()
-            +robot.drivetrain.followPath(path1)
+            //+robot.drivetrain.followPath(path1)
         }
     }
 }

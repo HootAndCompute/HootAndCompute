@@ -1,5 +1,7 @@
 package org.firstinspires.ftc.teamcode.opmode.manual
 
+import com.pedropathing.api.PoseFactory
+import com.pedropathing.math.Pose
 import dev.kingssack.volt.attachment.drivetrain.pp.mecanum.PinpointMecanumPedroPathingDrivetrain
 import dev.kingssack.volt.opmode.VoltOpModeMeta
 import dev.kingssack.volt.opmode.manual.AdvancedDrivetrainManualMode
@@ -16,7 +18,10 @@ import org.firstinspires.ftc.teamcode.robot.David
 */
 @VoltOpModeMeta("Hummingbird", "Testing")
 class Hummingbird : AdvancedDrivetrainManualMode<PinpointMecanumPedroPathingDrivetrain, David>() {
-    override val robot = David(hardwareMap)
+    private val poseFactory: PoseFactory = PoseFactory.degrees()
+    private val initialPose: Pose = poseFactory.of(0.0, 0.0, 0.0)
+
+    override val robot = David(hardwareMap, poseFactory, initialPose)
 
     private fun defineControls() {
         // Intake
@@ -54,6 +59,9 @@ class Hummingbird : AdvancedDrivetrainManualMode<PinpointMecanumPedroPathingDriv
         // Gate operation
         Tap(Button.X2) then { +robot.gate.openGate() }
         Release(Button.X2) then { +robot.gate.closeGate() }
+
+        //softlock prevention
+        Tap(Button.Y2) then { +robot.gate.openGate() }
         // giveOneTrillionPoints()
     }
 
