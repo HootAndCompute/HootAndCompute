@@ -11,23 +11,23 @@ import kotlin.math.abs
 import org.firstinspires.ftc.robotcore.external.Telemetry
 
 /**
- * [Outtake] is an [Attachment] that controls a single velocity-controlled outtake motor.
+ * [Flywheel] is an [Attachment] that controls a single velocity-controlled flywheel motor.
  *
  * It starts at a deliberately low [startVelocity] so the speed can be raised in small [velocityStep]
  * increments while testing, up to [maxVelocity].
  *
- * @param motor the [DcMotorEx] that drives the outtake (encoder must be connected)
- * @param direction the [DcMotorSimple.Direction] that spins the outtake outward
+ * @param motor the [DcMotorEx] that drives the flywheel (encoder must be connected)
+ * @param direction the [DcMotorSimple.Direction] that spins the flywheel outward
  * @param startVelocity the initial target velocity in ticks/s
  * @param maxVelocity the maximum allowed velocity in ticks/s
  * @param velocityStep how much each speed adjustment changes the target, in ticks/s
  * @param velocityTolerance how close to the target counts as "at speed", in ticks/s
  * @param pidfCoefficients optional velocity [PIDFCoefficients]; SDK defaults are used when null
- * @property targetVelocity the selected velocity the outtake runs at when enabled
- * @property isRunning whether the outtake is currently enabled
+ * @property targetVelocity the selected velocity the flywheel runs at when enabled
+ * @property isRunning whether the flywheel is currently enabled
  * @property isAtSpeed whether the motor is within [velocityTolerance] of [targetVelocity]
  */
-class Outtake(
+class Flywheel(
     private val motor: DcMotorEx,
     direction: DcMotorSimple.Direction = DcMotorSimple.Direction.FORWARD,
     startVelocity: Double,
@@ -35,7 +35,7 @@ class Outtake(
     private val velocityStep: Double,
     private val velocityTolerance: Double = 40.0,
     pidfCoefficients: PIDFCoefficients? = null,
-) : Attachment("Outtake") {
+) : Attachment("Flywheel") {
 
     // --- Properties ---
 
@@ -59,44 +59,44 @@ class Outtake(
     // --- Actions ---
 
     /**
-     * Enables the outtake at [velocity] and waits until it is at speed.
+     * Enables the flywheel at [velocity] and waits until it is at speed.
      *
-     * @return an [Action] that spins up the outtake
+     * @return an [Action] that spins up the flywheel
      */
-    @VoltAction(name = "Enable Outtake", description = "Spins up the outtake to target velocity")
+    @VoltAction(name = "Enable Flywheel", description = "Spins up the flywheel to target velocity")
     fun enable(velocity: Double = targetVelocity): Action = action {
         init {
             targetVelocity = velocity.coerceIn(0.0, maxVelocity)
             setRunning(true)
         }
         loop {
-            put("Outtake velocity", motor.velocity)
+            put("Velocity", motor.velocity)
             !isRunning || isAtSpeed
         }
     }
 
     /**
-     * Disables the outtake.
+     * Disables the flywheel.
      *
-     * @return an [Action] that stops the outtake
+     * @return an [Action] that stops the flywheel
      */
-    @VoltAction(name = "Disable Outtake", description = "Stops the outtake")
+    @VoltAction(name = "Disable Flywheel", description = "Stops the flywheel")
     fun disable(): Action = instant { setRunning(false) }
 
     /**
      * Raises [targetVelocity] by one step (applied immediately if running).
      *
-     * @return an [Action] that increases outtake speed
+     * @return an [Action] that increases flywheel speed
      */
-    @VoltAction(name = "Increase Outtake Speed", description = "Raises outtake velocity one step")
+    @VoltAction(name = "Increase Flywheel Speed", description = "Raises flywheel velocity one step")
     fun increaseSpeed(): Action = instant { adjustVelocity(velocityStep) }
 
     /**
      * Lowers [targetVelocity] by one step (applied immediately if running).
      *
-     * @return an [Action] that decreases outtake speed
+     * @return an [Action] that decreases flywheel speed
      */
-    @VoltAction(name = "Decrease Outtake Speed", description = "Lowers outtake velocity one step")
+    @VoltAction(name = "Decrease Flywheel Speed", description = "Lowers flywheel velocity one step")
     fun decreaseSpeed(): Action = instant { adjustVelocity(-velocityStep) }
 
     // --- Direct control ---
@@ -136,11 +136,11 @@ class Outtake(
     override fun update() {
         super.update()
         with(telemetry) {
-            addData("Outtake Status", if (isRunning) "RUNNING" else "STOPPED")
-            addData("Outtake Target", "%.0f / %.0f".format(targetVelocity, maxVelocity))
-            addData("Outtake Velocity", "%.0f".format(motor.velocity))
-            addData("Outtake At Speed", if (isAtSpeed) "✓" else "—")
-            addData("Outtake Overcurrent", if (motor.isOverCurrent) "⚠ YES" else "✓ NO")
+            addData("Status", if (isRunning) "RUNNING" else "STOPPED")
+            addData("Target", "%.0f / %.0f".format(targetVelocity, maxVelocity))
+            addData("Velocity", "%.0f".format(motor.velocity))
+            addData("At Speed", if (isAtSpeed) "✓" else "—")
+            addData("Overcurrent", if (motor.isOverCurrent) "⚠ YES" else "✓ NO")
         }
     }
 

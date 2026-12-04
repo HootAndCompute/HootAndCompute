@@ -12,7 +12,7 @@ include ':TeamCode'
 if (file('../Volt').exists()) {
     includeBuild('../Volt') {
         dependencySubstitution {
-            substitute module('com.github.KingsSack:volt') using project(':Volt')
+            substitute module('com.github.KingsSack:Volt') using project(':Volt')
         }
     }
 }
