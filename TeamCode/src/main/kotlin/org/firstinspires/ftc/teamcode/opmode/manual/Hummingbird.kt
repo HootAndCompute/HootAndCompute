@@ -13,7 +13,7 @@ import org.firstinspires.ftc.teamcode.robot.David
 /**
  * Hummingbird drives [David] and controls both his
  * [org.firstinspires.ftc.teamcode.attachment.Intake] and
- * [org.firstinspires.ftc.teamcode.attachment.Outtake].
+ * [org.firstinspires.ftc.teamcode.attachment.Flywheel].
  *
 */
 @VoltOpModeMeta("Hummingbird", "Testing")
@@ -39,12 +39,12 @@ class Hummingbird : AdvancedDrivetrainManualMode<PinpointMecanumPedroPathingDriv
         Tap(Button.LEFT_STICK_BUTTON2) then { +robot.intake.reverse() }
 
         // Outtake
-        Tap(Button.A2) then { +robot.outtake.enable() }
-        Tap(Button.B2) then { +robot.outtake.disable() }
+        Tap(Button.A2) then { +robot.flywheel.enable() }
+        Tap(Button.B2) then { +robot.flywheel.disable() }
 
-        // Change outtake speed in increments of 50 ticks/sec
-        Tap(Button.DPAD_UP2) then { +robot.outtake.increaseSpeed() }
-        Tap(Button.DPAD_DOWN2) then { +robot.outtake.decreaseSpeed() }
+        // Change flywheel speed in increments of 50 ticks/sec
+        Tap(Button.DPAD_UP2) then { +robot.flywheel.increaseSpeed() }
+        Tap(Button.DPAD_DOWN2) then { +robot.flywheel.decreaseSpeed() }
 
         // Kicker
         Tap(Button.DPAD_LEFT2) then {
