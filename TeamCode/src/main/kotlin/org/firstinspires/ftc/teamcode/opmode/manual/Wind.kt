@@ -1,6 +1,8 @@
 package org.firstinspires.ftc.teamcode.opmode.manual
 
 import com.acmerobotics.dashboard.config.Config
+import com.pedropathing.api.PoseFactory
+import com.pedropathing.math.Pose
 import dev.kingssack.volt.attachment.drivetrain.pp.mecanum.PinpointMecanumPedroPathingDrivetrain
 import dev.kingssack.volt.opmode.VoltOpModeMeta
 import dev.kingssack.volt.opmode.manual.AdvancedDrivetrainManualMode
@@ -12,18 +14,18 @@ import org.firstinspires.ftc.teamcode.util.HiveCamera
 import org.firstinspires.ftc.teamcode.util.OuttakeVelocityTable
 
 /**
- * Wind is [Hummingbird] plus automatic outtake speed from AprilTags.
+ * Wind is [Hummingbird] plus automatic flywheel speed from AprilTags.
  *
- * Every loop the [HiveCamera] looks for the tags under a BioBuzz scoring hive. When one is seen,
- * its floor distance is looked up in [OuttakeVelocityTable] and the outtake's target velocity is
- * set to match. When no tag is seen, the target is left exactly where it was (if the outtake is
- * off it stays at 0; enabling it uses the last auto target).
+ * Every loop the [HiveCamera] looks for the tags under a BioBuzz hive. When one is seen, its floor
+ * distance is looked up in [OuttakeVelocityTable] and the flywheel's target velocity is set to
+ * match. When no tag is seen, the target is left exactly where it was (if the flywheel is off it
+ * stays at 0; enabling it uses the last auto target).
  *
  * Controls are the same as Hummingbird, plus:
  * - BACK2: toggle auto velocity on/off
  * - DPAD_UP2 / DPAD_DOWN2: with auto ON, nudge a trim added on top of the table;
- *   with auto OFF, step the outtake speed manually (Hummingbird behavior)
- * - DPAD_RIGHT2: reset trim to 0
+ *   with auto OFF, step the flywheel speed manually (Hummingbird behavior)
+ * - RIGHT_STICK_BUTTON2: reset trim to 0
  * - START2: re-apply manual exposure/gain (after editing them in Dashboard)
  */
 @Config
@@ -42,7 +44,10 @@ class Wind : AdvancedDrivetrainManualMode<PinpointMecanumPedroPathingDrivetrain,
         @JvmField var TRIM_STEP = 25.0
     }
 
-    override val robot = David(hardwareMap)
+    private val poseFactory: PoseFactory = PoseFactory.degrees()
+    private val initialPose: Pose = poseFactory.of(0.0, 0.0, 0.0)
+
+    override val robot = David(hardwareMap, poseFactory, initialPose)
     private val camera = HiveCamera(hardwareMap)
 
     private var autoVelocity = true
@@ -52,20 +57,28 @@ class Wind : AdvancedDrivetrainManualMode<PinpointMecanumPedroPathingDrivetrain,
 
     private fun defineControls() {
         // Intake
-        Tap(Button.RIGHT_BUMPER2) then { +robot.intake.enable() }
-        Tap(Button.LEFT_BUMPER2) then { +robot.intake.disable() }
-        Tap(Button.X2) then { +robot.intake.reverse() }
+        Tap(Button.LEFT_BUMPER2) then { +robot.intake.enable() }
+        Tap(Button.RIGHT_BUMPER2) then { +robot.intake.disable() }
+        Tap(Button.LEFT_STICK_BUTTON2) then { +robot.intake.reverse() }
 
-        // Outtake
-        Tap(Button.A2) then { +robot.outtake.enable() }
-        Tap(Button.B2) then { +robot.outtake.disable() }
+        // Flywheel
+        Tap(Button.A2) then { +robot.flywheel.enable() }
+        Tap(Button.B2) then { +robot.flywheel.disable() }
         Tap(Button.DPAD_UP2) then {
-            if (autoVelocity) instant { trim += TRIM_STEP } else +robot.outtake.increaseSpeed()
+            if (autoVelocity) instant { trim += TRIM_STEP } else +robot.flywheel.increaseSpeed()
         }
         Tap(Button.DPAD_DOWN2) then {
-            if (autoVelocity) instant { trim -= TRIM_STEP } else +robot.outtake.decreaseSpeed()
+            if (autoVelocity) instant { trim -= TRIM_STEP } else +robot.flywheel.decreaseSpeed()
         }
-        Tap(Button.DPAD_RIGHT2) then { instant { trim = 0.0 } }
+        Tap(Button.RIGHT_STICK_BUTTON2) then { instant { trim = 0.0 } }
+
+        // Kicker
+        Tap(Button.DPAD_LEFT2) then { +robot.kicker.extend() }
+        Tap(Button.DPAD_RIGHT2) then { +robot.kicker.retract() }
+
+        // Gate operation
+        Tap(Button.X2) then { +robot.gate.openGate() }
+        Tap(Button.Y2) then { +robot.gate.closeGate() }
 
         // Auto velocity / camera
         Tap(Button.BACK2) then {
@@ -75,10 +88,6 @@ class Wind : AdvancedDrivetrainManualMode<PinpointMecanumPedroPathingDrivetrain,
             }
         }
         Tap(Button.START2) then { instant { camera.tryApplyManualExposure() } }
-
-        // Kicker
-        Tap(Button.Y2) then { +robot.kicker.forward() }
-        Tap(Button.DPAD_LEFT2) then { +robot.kicker.retract() }
     }
 
     init {
@@ -124,8 +133,8 @@ class Wind : AdvancedDrivetrainManualMode<PinpointMecanumPedroPathingDrivetrain,
         val desired = tableVelocity + trim
         telemetry.addData("Auto Target", "%.0f ticks/s".format(desired))
 
-        if (abs(desired - robot.outtake.targetVelocity) >= VELOCITY_DEADBAND) {
-            robot.outtake.updateTargetVelocity(desired)
+        if (abs(desired - robot.flywheel.targetVelocity) >= VELOCITY_DEADBAND) {
+            robot.flywheel.updateTargetVelocity(desired)
         }
     }
 }
