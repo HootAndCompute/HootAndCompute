@@ -21,19 +21,19 @@ object OuttakeVelocityTable {
     // TODO(test): fill in measured distance (in) → velocity (ticks/s) pairs.
     //  The values below are placeholders only; they have NOT been tested.
     @JvmField var DISTANCE_1 = 24.0
-    @JvmField var VELOCITY_1 = 850.0
+    @JvmField var VELOCITY_1 = 775.0
 
     @JvmField var DISTANCE_2 = 36.0
-    @JvmField var VELOCITY_2 = 1000.0
+    @JvmField var VELOCITY_2 = 925.0
 
     @JvmField var DISTANCE_3 = 48.0
-    @JvmField var VELOCITY_3 = 1150.0
+    @JvmField var VELOCITY_3 = 1075.0
 
     @JvmField var DISTANCE_4 = 60.0
-    @JvmField var VELOCITY_4 = 1300.0
+    @JvmField var VELOCITY_4 = 1225.0
 
     @JvmField var DISTANCE_5 = 72.0
-    @JvmField var VELOCITY_5 = 1450.0
+    @JvmField var VELOCITY_5 = 1375.0
 
     @JvmField var DISTANCE_6 = 0.0
     @JvmField var VELOCITY_6 = 0.0
