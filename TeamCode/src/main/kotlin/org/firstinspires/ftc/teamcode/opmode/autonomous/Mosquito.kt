@@ -6,18 +6,16 @@ import com.pedropathing.math.Pose
 import dev.kingssack.volt.opmode.VoltOpModeMeta
 import dev.kingssack.volt.opmode.autonomous.AutonomousMode
 import dev.kingssack.volt.util.Event.AutonomousEvent.Start
-import org.firstinspires.ftc.teamcode.robot.David
+import org.firstinspires.ftc.teamcode.robot.Rachel
 
 @VoltOpModeMeta("Mosquito")
-class Mosquito : AutonomousMode<David>() {
-    // David starts at (0, 0) facing heading 0 (+X), so "forward" is the +X direction.
-    private val poseFactory: PoseFactory = PoseFactory.degrees()
-    private val initialPose: Pose = poseFactory.of(0.0, 0.0, 0.0)
+class Mosquito : AutonomousMode<Rachel>() {
+    val poseFactory: PoseFactory = PoseFactory.degrees()
+    val initialPose: Pose = poseFactory.of(0.0, 0.0, 90.0)
 
-    override val robot = David(hardwareMap, poseFactory, initialPose)
+    override val robot = Rachel(hardwareMap, poseFactory, initialPose)
 
-    // Drive straight forward 25 inches without turning.
-    private val end: Pose = poseFactory.of(25.0, 0.0, 0.0)
+    private val end = robot.drivetrain.poseFactory.of(0.0, 25.0, 90.0)
 
     private val path1 = line(initialPose, end).constant(end)
 
