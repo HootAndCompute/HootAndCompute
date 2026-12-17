@@ -102,17 +102,15 @@ class David(hardwareMap: HardwareMap, poseFactory: PoseFactory, initialPose: Pos
 
     // --- Attachments ---
 
-    val intake = attachment { Intake(intakeMotor) }
+    val intake = Intake(intakeMotor)
 
-    val flywheel = attachment {
-        Flywheel(
-            flywheelMotor,
-            startVelocity = flywheelStartVelocity,
-            maxVelocity = flywheelMaxVelocity,
-            velocityStep = flywheelVelocityStep,
-        )
-    }
+    val flywheel = Flywheel(
+        flywheelMotor,
+        startVelocity = flywheelStartVelocity,
+        maxVelocity = flywheelMaxVelocity,
+        velocityStep = flywheelVelocityStep,
+    )
 
-    val kicker = attachment { Kicker(kickerServo) }
-    val gate = attachment { Gate(gateServo) }
+    val kicker = Kicker(kickerServo)
+    val gate = Gate(gateServo)
 }

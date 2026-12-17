@@ -65,7 +65,7 @@ repositories {
 dependencies {
     implementation project(':FtcRobotController')
 
-    implementation 'com.github.KingsSack:Volt:0.4.0'
+    implementation 'com.github.KingsSack:Volt:0.4.2'
 
     implementation 'dev.frozenmilk.sinister:Sloth:0.3.1'
     implementation 'com.acmerobotics.slothboard:dashboard:0.3.1+0.6.0'
