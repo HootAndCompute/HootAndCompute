@@ -5,6 +5,7 @@ import com.acmerobotics.dashboard.FtcDashboard
 import com.acmerobotics.dashboard.config.Config
 import com.qualcomm.robotcore.hardware.HardwareMap
 import java.util.concurrent.TimeUnit
+import kotlin.math.atan2
 import kotlin.math.hypot
 import org.firstinspires.ftc.robotcore.external.Telemetry
 import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName
@@ -66,6 +67,12 @@ class HiveCamera(hardwareMap: HardwareMap) {
         private const val RESOLUTION_HEIGHT = 480
 
         private const val STARTUP_WAIT_MS = 2000L
+
+        // Center of the row of four tags relative to the cluster origin (the hive itself), in
+        // inches, in the tag's own axes (+Y down, +Z away from the camera). These match the SDK's
+        // BioBuzz tag library: the tags sit ~7.2" below and ~5.6" in front of the origin.
+        private const val TAG_ROW_OFFSET_Y = 7.1874
+        private const val TAG_ROW_OFFSET_Z = -5.622
     }
 
     /** A visible hive and where it is relative to the camera. */
@@ -77,6 +84,13 @@ class HiveCamera(hardwareMap: HardwareMap) {
         val bearing: Double,
         /** Straight-line 3D distance (includes tag height), in inches — for reference only. */
         val range: Double,
+        /**
+         * Where the tags themselves appear on screen, in degrees left(+)/right(-) of the image
+         * center. Differs slightly from [bearing], which points at the hive behind the tags.
+         */
+        val tagHorizontal: Double,
+        /** Where the tags themselves appear on screen, in degrees above(+)/below(-) the center. */
+        val tagVertical: Double,
     )
 
     private val aprilTag: AprilTagProcessor =
@@ -183,11 +197,14 @@ class HiveCamera(hardwareMap: HardwareMap) {
                 ?: return null
 
         val (name, detection) = best
+        val (tagHorizontal, tagVertical) = tagScreenAngles(detection)
         return HiveTarget(
             name = name,
             distance = floorDistance(detection),
             bearing = detection.ftcPose.bearing,
             range = detection.ftcPose.range,
+            tagHorizontal = tagHorizontal,
+            tagVertical = tagVertical,
         )
     }
 
@@ -201,6 +218,26 @@ class HiveCamera(hardwareMap: HardwareMap) {
     /** Distance along the floor (ignores how high the tags are mounted). */
     private fun floorDistance(detection: AprilTagDetection): Double =
         hypot(detection.ftcPose.x, detection.ftcPose.y)
+
+    /**
+     * Angles (left+, up+) from the camera's center line to the visible tags.
+     *
+     * A cluster's pose is the pose of the hive, not of its tags, so the tag row's offset is rotated
+     * into the camera frame and added first. A single tag's pose is already the tag itself.
+     */
+    private fun tagScreenAngles(detection: AprilTagDetection): Pair<Double, Double> {
+        val raw = detection.rawPose
+        var x = raw.x
+        var y = raw.y
+        var z = raw.z
+        if (detection is AprilTagClusterDetection) {
+            x += raw.R.get(0, 1) * TAG_ROW_OFFSET_Y + raw.R.get(0, 2) * TAG_ROW_OFFSET_Z
+            y += raw.R.get(1, 1) * TAG_ROW_OFFSET_Y + raw.R.get(1, 2) * TAG_ROW_OFFSET_Z
+            z += raw.R.get(2, 1) * TAG_ROW_OFFSET_Y + raw.R.get(2, 2) * TAG_ROW_OFFSET_Z
+        }
+        // Raw camera axes: +X right, +Y down, +Z forward
+        return Math.toDegrees(atan2(-x, z)) to Math.toDegrees(atan2(-y, z))
+    }
 
     private fun hiveNameForTag(id: Int): String? =
         when (id) {
