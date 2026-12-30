@@ -41,33 +41,38 @@ object OuttakeVelocityTable {
     @JvmField var DISTANCE_7 = 0.0
     @JvmField var VELOCITY_7 = 0.0
 
-    private fun points(): List<Pair<Double, Double>> =
-        listOf(
-                DISTANCE_1 to VELOCITY_1,
-                DISTANCE_2 to VELOCITY_2,
-                DISTANCE_3 to VELOCITY_3,
-                DISTANCE_4 to VELOCITY_4,
-                DISTANCE_5 to VELOCITY_5,
-                DISTANCE_6 to VELOCITY_6,
-                DISTANCE_7 to VELOCITY_7,
-            )
-            .filter { it.first > 0.0 }
-            .sortedBy { it.first }
-
     /**
      * @param distance horizontal distance from the camera to the hive tags, in inches
      * @return the interpolated outtake velocity in ticks/s, or null if the table is empty
      */
-    fun velocityFor(distance: Double): Double? {
-        val pts = points()
-        if (pts.isEmpty()) return null
-        if (distance <= pts.first().first) return pts.first().second
-        if (distance >= pts.last().first) return pts.last().second
+    fun velocityFor(distance: Double): Double? =
+        interpolateVelocity(
+            distance,
+            DISTANCE_1 to VELOCITY_1,
+            DISTANCE_2 to VELOCITY_2,
+            DISTANCE_3 to VELOCITY_3,
+            DISTANCE_4 to VELOCITY_4,
+            DISTANCE_5 to VELOCITY_5,
+            DISTANCE_6 to VELOCITY_6,
+            DISTANCE_7 to VELOCITY_7,
+        )
+}
 
-        val upper = pts.indexOfFirst { it.first >= distance }
-        val (d0, v0) = pts[upper - 1]
-        val (d1, v1) = pts[upper]
-        val t = (distance - d0) / (d1 - d0)
-        return v0 + t * (v1 - v0)
-    }
+/**
+ * Linearly interpolates a velocity from (distance, velocity) [points], holding the nearest end
+ * point outside the table. Points with distance <= 0 are ignored.
+ *
+ * @return the velocity at [distance], or null if there are no usable points
+ */
+fun interpolateVelocity(distance: Double, vararg points: Pair<Double, Double>): Double? {
+    val pts = points.filter { it.first > 0.0 }.sortedBy { it.first }
+    if (pts.isEmpty()) return null
+    if (distance <= pts.first().first) return pts.first().second
+    if (distance >= pts.last().first) return pts.last().second
+
+    val upper = pts.indexOfFirst { it.first >= distance }
+    val (d0, v0) = pts[upper - 1]
+    val (d1, v1) = pts[upper]
+    val t = (distance - d0) / (d1 - d0)
+    return v0 + t * (v1 - v0)
 }
